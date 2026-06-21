@@ -1,0 +1,231 @@
+<div class="trade-detail-page">
+  @if (trade(); as trade) {
+    <header class="page-header">
+      <a routerLink="/trades" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+        </svg>
+        Back to Trades
+      </a>
+    </header>
+
+    <div class="trade-detail-content">
+      <!-- Header -->
+      <div class="trade-detail-header">
+        <div class="detail-header-left">
+          <h2 class="detail-symbol">{{ getTradeDisplaySymbol(trade) }}</h2>
+          <div class="badge-group">
+            @for (tag of getTradeTags(trade); track tag) {
+              @if (tag === 'COMPOUND') {
+                <span class="side-badge large compound">COMPOUND</span>
+              } @else if (tag === 'LONG' || tag === 'SHORT') {
+                <span class="side-badge large" [class.long]="tag === 'LONG'" [class.short]="tag === 'SHORT'">
+                  {{ tag }}
+                </span>
+              } @else if (tag === 'PAPER') {
+                <span class="paper-badge large">Paper</span>
+              }
+            }
+          </div>
+          @if (trade.status === 'OPEN') {
+            <span class="live-badge">LIVE</span>
+          } @else {
+            <span class="closed-badge">CLOSED</span>
+          }
+        </div>
+        <div class="detail-header-right">
+          <div class="detail-pnl" [class.positive]="trade.pnl >= 0" [class.negative]="trade.pnl < 0">
+            <div class="pnl-amount">{{ formatCurrency(trade.pnl) }}</div>
+            <div class="pnl-percent">{{ formatPercent(trade.pnlPercent) }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-column layout -->
+      <div class="detail-columns">
+        <!-- Main column: chart + positions -->
+        <div class="detail-main">
+          <section class="detail-section metrics-section">
+            <app-trade-metrics [metrics]="tradeMetrics()"></app-trade-metrics>
+          </section>
+
+          <section class="detail-section">
+            <h3 class="section-title">Positions</h3>
+            <div class="positions-table-container">
+              <table class="positions-table">
+                <thead>
+                  <tr>
+                    <th>Pair</th>
+                    <th>Type</th>
+                    <th>Qty</th>
+                    <th>Entry</th>
+                    <th>Current</th>
+                    <th>P&L</th>
+                    <th>P&L %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (position of trade.trades; track position.id) {
+                    <tr>
+                      <td class="position-pair-cell">
+                        <span class="position-from">{{ position.fromAsset }}</span>
+                        <span class="position-arrow">→</span>
+                        <span class="position-to">{{ position.toAsset }}</span>
+                      </td>
+                      <td>
+                        <span class="side-badge small" [class.long]="position.tradeType === 'LONG'"
+                              [class.short]="position.tradeType === 'SHORT'">
+                          {{ position.tradeType }}
+                        </span>
+                      </td>
+                      <td>{{ position.quantity }}</td>
+                      <td>{{ formatCurrency(position.entryPrice) }}</td>
+                      <td>{{ formatCurrency(position.currentPrice) }}</td>
+                      <td [class.positive]="position.pnl >= 0" [class.negative]="position.pnl < 0">
+                        {{ formatCurrency(position.pnl) }}
+                      </td>
+                      <td [class.positive]="position.pnlPercent >= 0" [class.negative]="position.pnlPercent < 0">
+                        {{ formatPercent(position.pnlPercent) }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Mobile Card View -->
+            <div class="positions-cards-container">
+              @for (position of trade.trades; track position.id) {
+                <div class="position-card">
+                  <div class="position-card-header">
+                    <div class="position-card-pair">
+                      <span class="position-from">{{ position.fromAsset }}</span>
+                      <span class="position-arrow">→</span>
+                      <span class="position-to">{{ position.toAsset }}</span>
+                    </div>
+                    <span class="side-badge small" [class.long]="position.tradeType === 'LONG'"
+                          [class.short]="position.tradeType === 'SHORT'">
+                      {{ position.tradeType }}
+                    </span>
+                  </div>
+                  <div class="position-card-body">
+                    <div class="position-card-row">
+                      <span class="position-card-label">Quantity:</span>
+                      <span class="position-card-value">{{ position.quantity }}</span>
+                    </div>
+                    <div class="position-card-row">
+                      <span class="position-card-label">Entry Price:</span>
+                      <span class="position-card-value">{{ formatCurrency(position.entryPrice) }}</span>
+                    </div>
+                    <div class="position-card-row">
+                      <span class="position-card-label">Current Price:</span>
+                      <span class="position-card-value">{{ formatCurrency(position.currentPrice) }}</span>
+                    </div>
+                  </div>
+                  <div class="position-card-footer">
+                    <div class="position-card-pnl">
+                      <span class="position-card-label">P&L:</span>
+                      <span class="position-card-value" [class.positive]="position.pnl >= 0" [class.negative]="position.pnl < 0">
+                        {{ formatCurrency(position.pnl) }}
+                      </span>
+                    </div>
+                    <div class="position-card-pnl-percent" [class.positive]="position.pnlPercent >= 0" [class.negative]="position.pnlPercent < 0">
+                      {{ formatPercent(position.pnlPercent) }}
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+
+        <!-- Sidebar column: summary cards -->
+        <div class="detail-sidebar">
+          <section class="detail-section">
+            <h3 class="section-title">Performance</h3>
+            <div class="sidebar-metrics">
+              <div class="metric-card" [class.positive]="trade.pnl >= 0" [class.negative]="trade.pnl < 0">
+                <div class="metric-card-label">Profit & Loss</div>
+                <div class="metric-card-value">{{ formatCurrency(trade.pnl) }}</div>
+                <div class="metric-card-subtitle">{{ formatPercent(trade.pnlPercent) }}</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-card-label">Position Value</div>
+                <div class="metric-card-value">{{ formatCurrency(getTotalPositionValue(trade)) }}</div>
+                <div class="metric-card-subtitle">{{ trade.trades.length }} trade(s)</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-card-label">Cost Basis</div>
+                <div class="metric-card-value">{{ formatCurrency(getTotalCostBasis(trade)) }}</div>
+                <div class="metric-card-subtitle">Initial investment</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="detail-section">
+            <h3 class="section-title">Trade Information</h3>
+            <div class="sidebar-info">
+              <div class="detail-item">
+                <span class="detail-label">Model</span>
+                <span class="detail-value">{{ getModelName(trade.modelId) }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Status</span>
+                <span class="detail-value">{{ trade.status }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Positions</span>
+                <span class="detail-value">{{ trade.trades.length }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Entry Time</span>
+                <span class="detail-value">{{ formatDate(trade.timestamp) }}</span>
+              </div>
+            </div>
+          </section>
+
+          @if (modelParameters(); as params) {
+            <section class="detail-section">
+              <h3 class="section-title">Model Parameters</h3>
+              <div class="sidebar-params">
+                @for (param of params.parameters; track param.name) {
+                  <div class="parameter-card">
+                    <div class="parameter-header">
+                      <span class="parameter-name">{{ param.name }}</span>
+                      @if (param.description) {
+                        <span class="parameter-description">{{ param.description }}</span>
+                      }
+                    </div>
+                    <div class="parameter-value">
+                      @if (typeof(param.value) === 'number') {
+                        @if (param.unit === '$') {
+                          <span class="value-number">{{ formatCurrency(+param.value) }}</span>
+                        } @else {
+                          <span class="value-number">{{ (+param.value).toFixed(4) }}</span>
+                          @if (param.unit) {
+                            <span class="value-unit">{{ param.unit }}</span>
+                          }
+                        }
+                      } @else {
+                        <span class="value-text">{{ param.value }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="not-found">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+      </svg>
+      <h3>Trade Not Found</h3>
+      <p>The trade you're looking for doesn't exist.</p>
+      <a routerLink="/trades" class="back-link">Back to Trades</a>
+    </div>
+  }
+</div>

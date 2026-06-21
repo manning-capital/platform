@@ -1,0 +1,97 @@
+<div class="trade-table-wrapper">
+  <div class="trades-table-container">
+    <table class="trades-table">
+      <thead>
+        <tr>
+          <th>Symbol</th>
+          @if (showModel()) {
+            <th>Model</th>
+          }
+          <th>Trade Type</th>
+          <th>Quantity</th>
+          <th>Entry Price</th>
+          <th>Current Price</th>
+          <th>P&L</th>
+          <th>P&L %</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (trade of paginatedTrades(); track trade.id) {
+          <tr class="trade-row" [routerLink]="['/trades', trade.id]">
+            <td class="symbol">{{ getTradeDisplaySymbol(trade) }}</td>
+            @if (showModel()) {
+              <td class="model-name">{{ getModelName(trade.modelId) }}</td>
+            }
+            <td>
+              @for (tag of getTradeTags(trade); track tag) {
+                @if (tag === 'COMPOUND') {
+                  <span class="side-badge compound">COMPOUND</span>
+                } @else if (tag === 'LONG' || tag === 'SHORT') {
+                  <span class="side-badge" [class.long]="tag === 'LONG'" [class.short]="tag === 'SHORT'">
+                    {{ tag }}
+                  </span>
+                } @else if (tag === 'PAPER') {
+                  <span class="paper-badge">Paper</span>
+                }
+              }
+            </td>
+            <td>
+              @if (trade.trades.length > 1) {
+                {{ trade.trades.length }} trades
+              } @else {
+                {{ getPrimaryPosition(trade).quantity }}
+              }
+            </td>
+            <td>{{ formatCurrency(getPrimaryPosition(trade).entryPrice) }}</td>
+            <td>{{ formatCurrency(getPrimaryPosition(trade).currentPrice) }}</td>
+            <td [class.positive]="trade.pnl >= 0" [class.negative]="trade.pnl < 0">
+              {{ formatCurrency(trade.pnl) }}
+            </td>
+            <td [class.positive]="trade.pnlPercent >= 0" [class.negative]="trade.pnlPercent < 0">
+              {{ formatPercent(trade.pnlPercent) }}
+            </td>
+            <td>
+              <span class="status-badge" [class.open]="trade.status === 'OPEN'"
+                    [class.closed]="trade.status === 'CLOSED'">
+                {{ trade.status }}
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="showModel() ? 9 : 8" class="no-trades">No trades available</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      <button class="page-btn" [disabled]="currentPage() === 1" (click)="previousPage()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+        </svg>
+      </button>
+      @for (page of pageNumbers; track page) {
+        @if (page === -1) {
+          <span class="page-ellipsis">...</span>
+        } @else {
+          <button class="page-btn" [class.active]="currentPage() === page" (click)="goToPage(page)">
+            {{ page }}
+          </button>
+        }
+      }
+      <button class="page-btn" [disabled]="currentPage() === totalPages()" (click)="nextPage()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+        </svg>
+      </button>
+    </div>
+  }
+
+  <div class="pagination-info">
+    Showing {{ paginatedTrades().length }} of {{ trades().length }} trades
+  </div>
+</div>

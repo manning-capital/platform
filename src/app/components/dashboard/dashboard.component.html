@@ -126,111 +126,11 @@
         <h2>Recent Trades</h2>
         <a routerLink="/trades" class="view-all">View All →</a>
       </div>
-
-      <!-- Desktop Table View -->
-      <div class="trades-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Symbol</th>
-              <th>Trade Type</th>
-              <th>Entry</th>
-              <th>Current</th>
-              <th>P&L</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (trade of recentTrades(); track trade.id) {
-              <tr>
-                <td class="time">{{ formatTime(trade.timestamp) }}</td>
-                <td class="symbol">
-                  {{ getTradeDisplaySymbol(trade) }}
-                </td>
-                <td>
-                  @for (tag of getTradeTags(trade); track tag) {
-                    @if (tag === 'COMPOUND') {
-                      <span class="side-badge compound">COMPOUND</span>
-                    } @else if (tag === 'LONG' || tag === 'SHORT') {
-                      <span class="side-badge" [class.long]="tag === 'LONG'" [class.short]="tag === 'SHORT'">
-                        {{ tag }}
-                      </span>
-                    } @else if (tag === 'PAPER') {
-                      <span class="paper-badge">Paper</span>
-                    }
-                  }
-                </td>
-                <td>{{ formatCurrency(getPrimaryPosition(trade).entryPrice) }}</td>
-                <td>{{ formatCurrency(getPrimaryPosition(trade).currentPrice) }}</td>
-                <td>
-                  <div class="pnl" [class.positive]="trade.pnl >= 0" 
-                       [class.negative]="trade.pnl < 0">
-                    <div class="pnl-amount">{{ formatCurrency(trade.pnl) }}</div>
-                    <div class="pnl-percent">{{ formatPercent(trade.pnlPercent) }}</div>
-                  </div>
-                </td>
-                <td>
-                  <span class="status-badge" [class.open]="trade.status === 'OPEN'" 
-                        [class.closed]="trade.status === 'CLOSED'">
-                    {{ trade.status }}
-                  </span>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Mobile Card View -->
-      <div class="trades-cards-container">
-        @for (trade of recentTrades(); track trade.id) {
-          <div class="trade-card">
-            <div class="trade-card-header">
-              <div class="trade-card-symbol">
-                {{ getTradeDisplaySymbol(trade) }}
-              </div>
-              <div class="trade-card-badges">
-                @for (tag of getTradeTags(trade); track tag) {
-                  @if (tag === 'COMPOUND') {
-                    <span class="side-badge compound">COMPOUND</span>
-                  } @else if (tag === 'LONG' || tag === 'SHORT') {
-                    <span class="side-badge" [class.long]="tag === 'LONG'" [class.short]="tag === 'SHORT'">
-                      {{ tag }}
-                    </span>
-                  } @else if (tag === 'PAPER') {
-                    <span class="paper-badge">Paper</span>
-                  }
-                }
-                <span class="status-badge" [class.open]="trade.status === 'OPEN'" 
-                      [class.closed]="trade.status === 'CLOSED'">
-                  {{ trade.status }}
-                </span>
-              </div>
-            </div>
-            <div class="trade-card-body">
-              <div class="trade-card-row">
-                <span class="trade-card-label">Time:</span>
-                <span class="trade-card-value">{{ formatTime(trade.timestamp) }}</span>
-              </div>
-              <div class="trade-card-row">
-                <span class="trade-card-label">Entry:</span>
-                <span class="trade-card-value">{{ formatCurrency(getPrimaryPosition(trade).entryPrice) }}</span>
-              </div>
-              <div class="trade-card-row">
-                <span class="trade-card-label">Current:</span>
-                <span class="trade-card-value">{{ formatCurrency(getPrimaryPosition(trade).currentPrice) }}</span>
-              </div>
-            </div>
-            <div class="trade-card-footer">
-              <div class="trade-card-pnl" [class.positive]="trade.pnl >= 0" [class.negative]="trade.pnl < 0">
-                <div class="pnl-amount">{{ formatCurrency(trade.pnl) }}</div>
-                <div class="pnl-percent">{{ formatPercent(trade.pnlPercent) }}</div>
-              </div>
-            </div>
-          </div>
-        }
-      </div>
+      <app-trade-table
+        [trades]="recentTrades()"
+        [showModel]="true"
+        [pageSize]="5">
+      </app-trade-table>
     </section>
   </div>
 </div>

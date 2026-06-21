@@ -163,180 +163,18 @@
         <div class="trade-history">
           <div class="trade-history-header">
             <h3>Trade History</h3>
-            <a 
-              [routerLink]="getViewAllTradesLink()" 
+            <a
+              [routerLink]="getViewAllTradesLink()"
               [queryParams]="getViewAllTradesQueryParams()"
               class="view-all-link">
               View All Trades →
             </a>
           </div>
-          <!-- Desktop Table View -->
-          <div class="trades-table-container">
-            <table class="trades-table">
-              <thead>
-                <tr>
-                  <th>Symbol</th>
-                  <th>Trade Type</th>
-                  <th>Quantity</th>
-                  <th>Entry Price</th>
-                  <th>Current Price</th>
-                  <th>P&L</th>
-                  <th>P&L %</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (trade of modelTrades(); track trade.id) {
-                  <tr>
-                    <td class="symbol">
-                      {{ getTradeDisplaySymbol(trade) }}
-                    </td>
-                    <td>
-                      @for (tag of getTradeTags(trade); track tag) {
-                        @if (tag === 'COMPOUND') {
-                          <span class="side-badge compound">COMPOUND</span>
-                        } @else if (tag === 'LONG' || tag === 'SHORT') {
-                          <span class="side-badge" [class.long]="tag === 'LONG'" [class.short]="tag === 'SHORT'">
-                            {{ tag }}
-                          </span>
-                        } @else if (tag === 'PAPER') {
-                          <span class="paper-badge">Paper</span>
-                        }
-                      }
-                    </td>
-                    <td>
-                      @if (trade.trades.length > 1) {
-                        {{ trade.trades.length }} trades
-                      } @else {
-                        {{ getPrimaryPosition(trade).quantity }}
-                      }
-                    </td>
-                    <td>{{ formatCurrency(getPrimaryPosition(trade).entryPrice) }}</td>
-                    <td>{{ formatCurrency(getPrimaryPosition(trade).currentPrice) }}</td>
-                    <td [class.positive]="trade.pnl >= 0" [class.negative]="trade.pnl < 0">
-                      {{ formatCurrency(trade.pnl) }}
-                    </td>
-                    <td [class.positive]="trade.pnlPercent >= 0" [class.negative]="trade.pnlPercent < 0">
-                      {{ formatPercent(trade.pnlPercent) }}
-                    </td>
-                    <td>
-                      <span class="status-badge" [class.open]="trade.status === 'OPEN'" 
-                            [class.closed]="trade.status === 'CLOSED'">
-                        {{ trade.status }}
-                      </span>
-                    </td>
-                  </tr>
-                } @empty {
-                  <tr>
-                    <td colspan="8" class="no-trades">No trades for this model</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Mobile Card View -->
-          <div class="trades-cards-container">
-            @for (trade of modelTrades(); track trade.id) {
-              <div class="trade-card">
-                <div class="trade-card-header">
-                  <div class="trade-card-symbol">
-                    {{ getTradeDisplaySymbol(trade) }}
-                  </div>
-                  <div class="trade-card-badges">
-                    @for (tag of getTradeTags(trade); track tag) {
-                      @if (tag === 'COMPOUND') {
-                        <span class="side-badge compound">COMPOUND</span>
-                      } @else if (tag === 'LONG' || tag === 'SHORT') {
-                        <span class="side-badge" [class.long]="tag === 'LONG'" [class.short]="tag === 'SHORT'">
-                          {{ tag }}
-                        </span>
-                      } @else if (tag === 'PAPER') {
-                        <span class="paper-badge">Paper</span>
-                      }
-                    }
-                    <span class="status-badge" [class.open]="trade.status === 'OPEN'" 
-                          [class.closed]="trade.status === 'CLOSED'">
-                      {{ trade.status }}
-                    </span>
-                  </div>
-                </div>
-                <div class="trade-card-body">
-                  <div class="trade-card-row">
-                    <span class="trade-card-label">Quantity:</span>
-                    <span class="trade-card-value">
-                      @if (trade.trades.length > 1) {
-                        {{ trade.trades.length }} trades
-                      } @else {
-                        {{ getPrimaryPosition(trade).quantity }}
-                      }
-                    </span>
-                  </div>
-                  <div class="trade-card-row">
-                    <span class="trade-card-label">Entry Price:</span>
-                    <span class="trade-card-value">{{ formatCurrency(getPrimaryPosition(trade).entryPrice) }}</span>
-                  </div>
-                  <div class="trade-card-row">
-                    <span class="trade-card-label">Current Price:</span>
-                    <span class="trade-card-value">{{ formatCurrency(getPrimaryPosition(trade).currentPrice) }}</span>
-                  </div>
-                </div>
-                <div class="trade-card-footer">
-                  <div class="trade-card-pnl">
-                    <span class="trade-card-label">P&L:</span>
-                    <span class="trade-card-value" [class.positive]="trade.pnl >= 0" [class.negative]="trade.pnl < 0">
-                      {{ formatCurrency(trade.pnl) }}
-                    </span>
-                  </div>
-                  <div class="trade-card-pnl-percent" [class.positive]="trade.pnlPercent >= 0" [class.negative]="trade.pnlPercent < 0">
-                    {{ formatPercent(trade.pnlPercent) }}
-                  </div>
-                </div>
-              </div>
-            } @empty {
-              <div class="no-trades-card">No trades for this model</div>
-            }
-          </div>
-          
-          <!-- Pagination Controls -->
-          @if (totalPages() > 1) {
-            <div class="pagination">
-              <button 
-                class="page-btn"
-                [disabled]="currentPage() === 1"
-                (click)="previousPage()">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
-                </svg>
-              </button>
-
-              @for (page of pageNumbers; track page) {
-                @if (page === -1) {
-                  <span class="page-ellipsis">...</span>
-                } @else {
-                  <button 
-                    class="page-btn"
-                    [class.active]="currentPage() === page"
-                    (click)="goToPage(page)">
-                    {{ page }}
-                  </button>
-                }
-              }
-
-              <button 
-                class="page-btn"
-                [disabled]="currentPage() === totalPages()"
-                (click)="nextPage()">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
-                </svg>
-              </button>
-            </div>
-          }
-          
-          <div class="pagination-info">
-            Showing {{ modelTrades().length }} of {{ allModelTrades().length }} trades
-          </div>
+          <app-trade-table
+            [trades]="allModelTrades()"
+            [showModel]="false"
+            [pageSize]="10">
+          </app-trade-table>
         </div>
       </div>
     </div>

@@ -105,24 +105,13 @@
   height: 24px;
 }
 
-.contact-icon.email {
-  background: var(--color-1);
-}
-
-.contact-icon.phone {
-  background: var(--color-2);
-}
-
-.contact-icon.github {
-  background: var(--color-3);
-}
-
-.contact-icon.github-org {
-  background: var(--color-5);
-}
-
+.contact-icon.email,
+.contact-icon.phone,
+.contact-icon.github,
+.contact-icon.github-org,
 .contact-icon.linkedin {
-  background: var(--color-4);
+  background: var(--accent-color);
+  color: var(--accent-color-solid);
 }
 
 .contact-info {

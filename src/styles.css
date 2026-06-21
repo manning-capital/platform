@@ -124,15 +124,15 @@
   --border-color: rgba(255, 255, 255, 0.1);
   --model-card-border-color: rgba(255, 255, 255, 0.05);
   
-  /* Accents - Use colorful palette minimally (avoid green to not conflict with positive numbers) */
-  --accent-color: var(--blue-slate-rgba-20);
-  --accent-color-solid: var(--blue-slate);
-  --nav-active-bg: var(--blue-slate-rgba-15);
-  
+  /* Accents - Neutral grey */
+  --accent-color: rgba(255, 255, 255, 0.1);
+  --accent-color-solid: #a0a0a0;
+  --nav-active-bg: rgba(255, 255, 255, 0.08);
+
   /* Chart Colors - Use colorful palette (avoid green) */
   --chart-primary: var(--seagrass);
   --chart-secondary: var(--carrot-orange);
-  
+
   /* Status Colors - Use colorful palette */
   --positive-color: var(--color-1);
   --negative-color: var(--color-5);
@@ -149,19 +149,19 @@
   --card-bg-light: #f8f8f8; /* Off-white for card contrast in light mode */
   --hover-bg: #f0f0f0;
   --table-header-bg: #f5f5f5;
-  
+
   /* Text Colors - Dark colors for contrast */
   --text-primary: #000000;
   --text-secondary: #666666;
-  
+
   /* Borders */
   --border-color: rgba(0, 0, 0, 0.1);
   --model-card-border-color: rgba(0, 0, 0, 0.1);
-  
-  /* Accents - Use colorful palette minimally (avoid green to not conflict with positive numbers) */
-  --accent-color: var(--blue-slate-rgba-20);
-  --accent-color-solid: var(--blue-slate);
-  --nav-active-bg: var(--blue-slate-rgba-10);
+
+  /* Accents - Neutral grey */
+  --accent-color: rgba(0, 0, 0, 0.08);
+  --accent-color-solid: #666666;
+  --nav-active-bg: rgba(0, 0, 0, 0.05);
   
   /* Chart Colors - Use colorful palette (avoid green) */
   --chart-primary: var(--seagrass);
